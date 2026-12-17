@@ -15,16 +15,18 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      with:
+        persist-credentials: false
 
     - name: Set up Elixir
-      uses: erlef/setup-beam@v1
+      uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1.24.1
       with:
         elixir-version: '1.15'
         otp-version: '26'
 
     - name: Restore dependencies cache
-      uses: actions/cache@v3
+      uses: actions/cache@6f8efc29b200d32929f49075959781ed54ec270c # v3.5.0
       with:
         path: deps
         key: ${{ runner.os }}-mix-${{ hashFiles('**/mix.lock') }}
@@ -55,3 +57,32 @@ jobs:
 
     - name: Credo
       run: mix credo -a --strict
+
+  # Merge Dependabot PRs that only change mix.lock once the other jobs pass,
+  # so changes to mix.exs still get a review. The step checks the PR author
+  # through the API, since github.actor can be spoofed.
+  automerge:
+    needs: [test]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Merge lockfile-only Dependabot PRs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          prs=$(gh api "repos/$GH_REPO/commits/$SHA/pulls" --jq '.[] |
+            select(.state == "open" and .head.sha == env.SHA and .user.login == "dependabot[bot]") |
+            .number')
+
+          for pr in $prs; do
+            files=$(gh api "repos/$GH_REPO/pulls/$pr/files" --jq '[.[].filename] | join(" ")')
+            if [ "$files" = "mix.lock" ]; then
+              gh pr merge "$pr" --rebase --match-head-commit "$SHA"
+            else
+              echo "PR #$pr changes $files, so it needs a review"
+            fi
+          done
