@@ -37,7 +37,7 @@ you're using MacOS, just run `brew install fwup`.
 
 ### Download Pre-built Executable
 
-Download the latest `nerves_burner` executable from the [Releases](https://github.com/fhunleth/nerves_burner/releases) page:
+Download the latest `nerves_burner` executable from the [Releases](https://github.com/nerves-project/nerves_burner/releases) page:
 
 ```bash
 curl -L -o nerves_burner https://github.com/fhunleth/nerves_burner/releases/latest/download/nerves_burner

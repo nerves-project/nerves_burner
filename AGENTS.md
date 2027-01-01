@@ -636,7 +636,7 @@ mv /usr/local/bin/fwup.bak /usr/local/bin/fwup
 
 ## Additional Resources
 
-- **Main Repository**: https://github.com/fhunleth/nerves_burner
+- **Main Repository**: https://github.com/nerves-project/nerves_burner
 - **Nerves Project**: https://nerves-project.org/
 - **fwup**: https://github.com/fwup-home/fwup
 - **Elixir**: https://elixir-lang.org/
